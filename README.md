@@ -1,0 +1,15 @@
+# Personal Agent Skills
+
+个人自用的 AI Agent Skills 仓库。
+
+## Skills
+
+| Skill | 说明 |
+|---|---|
+| `fastapi-serverless-fullstack` | FastAPI + PostgreSQL + Vue 3 全栈工程规范（阿里云 FC 3.0 自定义容器 + ACR + GitHub Actions） |
+
+## 安装
+
+```bash
+npx skills add zzbazzzbaz/skills -g
+```

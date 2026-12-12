@@ -1,0 +1,23 @@
+{
+  "skill_name": "fastapi-serverless-fullstack",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我搭一个新项目骨架：做一个简单的书签收藏服务，后端 FastAPI + Postgres，前端 Vue，后面要部署到阿里云函数计算。先把目录结构、后端配置加载、数据库连接、一个 bookmarks 的增查接口和 CI/CD 的 workflow 都写出来。",
+      "expected_output": "按 backend/frontend/deploy 三分目录；api→services→infra→db 分层；Settings 零默认值读取根 .env；NullPool；领域异常在 api 层映射；ci.yml 自动（从 APP_DOTENV 还原 .env，测试不连库）与 cd.yml 仅 workflow_dispatch；部署阿里云 FC 3.0 自定义容器（deploy 依赖组使用 alibabacloud-fc20230330，镜像推 ACR）；Dockerfile 在 deploy/；uv + npm；无冗余注释。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "我现在的 FastAPI 项目要接一个第三方短信服务的 REST 接口（就发送短信和查询状态两个接口），他们有个非官方的 python sdk，你看怎么接比较好，顺便把需要的配置和测试也加上。",
+      "expected_output": "在 infra/clients/ 用 httpx 薄封装而非引入 SDK；API key、base url 进 .env + Settings（无默认值）+ .env.example；路径模板和 Header 名进 constants.py；测试使用 httpx.MockTransport；服务层抛领域异常。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "users 表需要把 nickname 字段改名成 display_name，同时要初始化几个默认的系统角色数据。帮我写迁移，然后说一下上线的时候如果部署失败要怎么回滚。",
+      "expected_output": "使用 Alembic 而非 seed.py；角色数据用 ON CONFLICT DO NOTHING 幂等写入；改名采用 expand-and-contract 分两个版本；迁移在部署前执行；失败只回滚镜像，不自动 alembic downgrade。",
+      "files": []
+    }
+  ]
+}
