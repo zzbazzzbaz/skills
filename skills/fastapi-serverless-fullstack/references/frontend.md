@@ -18,13 +18,13 @@ npm create vue@latest frontend
     "type-check": "vue-tsc --build",
     "test:unit": "vitest",
     "lint": "eslint .",
-    "format": "prettier --write src/",
-    "format:check": "prettier --check src/"
+    "format": "prettier --write src/ tests/",
+    "format:check": "prettier --check src/ tests/"
   }
 }
 ```
 
-具体 lint / format 命令以脚手架生成的为准，只需保证 `lint`、`format:check`、`type-check`、`test:unit`、`build` 都存在。
+具体 lint / format 命令以脚手架生成的为准，只需保证 `lint`、`format:check`、`type-check`、`test:unit`、`build` 都存在。`format` / `format:check` 必须同时覆盖 `src/` 与 `tests/`，不要只格式化 `src/`。
 
 ## 目录职责
 
@@ -96,10 +96,10 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 import type { Item, ItemCreate } from '@/types/item'
 import { request } from './http'
 
-export const fetchItem = (id: number) => request<Item>(`/items/${id}`)
+export const fetchItem = (id: number) => request<Item>(`/api/v1/items/${id}`)
 
 export const createItem = (payload: ItemCreate) =>
-  request<Item>('/items', { method: 'POST', body: JSON.stringify(payload) })
+  request<Item>('/api/v1/items', { method: 'POST', body: JSON.stringify(payload) })
 ```
 
 后端返回的 `{"detail": ...}` 由 `ApiError` 统一承接，组件 / composable 根据 `status` 决定展示方式。
@@ -132,6 +132,19 @@ export function useItem() {
   return { item, loading, error, load }
 }
 ```
+
+### 持有第三方类实例用 `shallowRef`
+
+含 ES 私有字段（`#field`）的第三方类实例（如 `@ai-sdk/vue` 的 `Chat`）必须用 `shallowRef` 持有，不能用 `ref` / `reactive`：Vue 的深层 Proxy 会让私有字段访问抛 `TypeError`（Proxy 上读不到 `#field`）。
+
+```ts
+import { shallowRef } from 'vue'
+import { Chat } from '@ai-sdk/vue'
+
+const chat = shallowRef(new Chat({ transport }))
+```
+
+需要切换会话时整体替换 `chat.value = new Chat(...)`，而不是修改其内部属性。
 
 ## 测试
 
